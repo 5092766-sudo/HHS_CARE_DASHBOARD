@@ -48,25 +48,23 @@ st.markdown(
 )
 
 
-@st.cache_data
-def load_data(uploaded_file):
-    if uploaded_file is not None:
-        return pd.read_csv("care.csv")
-    # Automatically load the project CSV if it is in the same folder.
-    for filename in ["care.csv", "care.csv"]:
-        try:
-            return pd.read_csv(filename)
-        except FileNotFoundError:
-            continue
-    raise FileNotFoundError(
-        "care.csv was not found. Upload your CSV using the sidebar."
-    )
+uploaded_file = st.sidebar.file_uploader(
+    "Upload care CSV",
+    type=["csv"]
+)
+
+if uploaded_file is not None:
+    df = pd.read_csv(uploaded_file)
+else:
+    try:
+        df = pd.read_csv("care.csv")
+    except FileNotFoundError:
+        st.error("Please upload your CSV file.")
+        st.stop()
+    
 
 
 def clean_numeric(series):
-    """Convert values such as '6,566', '1,234.5', '$500', '8%' to numbers."""
-    if series is None:
-        return pd.Series(dtype=float)
     return pd.to_numeric(
         series.astype(str)
         .str.replace(",", "", regex=False)
@@ -78,7 +76,25 @@ def clean_numeric(series):
     )
 
 
-uploaded = st.sidebar.file_uploader("care.csv", type=["csv"])
+def load_data(uploaded):
+    """Load the uploaded CSV, or fall back to care.csv in the project folder."""
+    if uploaded is not None:
+        return pd.read_csv(uploaded)
+
+    try:
+        return pd.read_csv("care.csv")
+    except FileNotFoundError:
+        raise FileNotFoundError(
+            "care.csv was not found. Upload your CSV using the sidebar "
+            "or place care.csv beside HHS_Dashboard.py."
+        )
+
+
+uploaded = st.sidebar.file_uploader(
+    "Upload care CSV",
+    type=["csv"],
+    key="care_csv_uploader"
+)
 
 try:
     raw = load_data(uploaded)
