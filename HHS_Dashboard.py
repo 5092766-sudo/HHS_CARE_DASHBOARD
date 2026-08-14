@@ -51,15 +51,15 @@ st.markdown(
 @st.cache_data
 def load_data(uploaded_file):
     if uploaded_file is not None:
-        return pd.read_csv("HHS_21")
+        return pd.read_csv("care.csv")
     # Automatically load the project CSV if it is in the same folder.
-    for filename in ["care..csv", "care.csv"]:
+    for filename in ["care.csv", "care.csv"]:
         try:
             return pd.read_csv(filename)
         except FileNotFoundError:
             continue
     raise FileNotFoundError(
-        "care..csv was not found. Upload your CSV using the sidebar."
+        "care.csv was not found. Upload your CSV using the sidebar."
     )
 
 
@@ -78,7 +78,7 @@ def clean_numeric(series):
     )
 
 
-uploaded = st.sidebar.file_uploader("Upload care CSV", type=["csv"])
+uploaded = st.sidebar.file_uploader("care.csv", type=["csv"])
 
 try:
     raw = load_data(uploaded)
